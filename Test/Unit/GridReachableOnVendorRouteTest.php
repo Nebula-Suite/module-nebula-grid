@@ -163,7 +163,7 @@ class GridReachableOnVendorRouteTest extends TestCase
     {
         $files = [];
         $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator(dirname(__DIR__, 5) . '/code', \FilesystemIterator::SKIP_DOTS)
+            new \RecursiveDirectoryIterator(dirname(__DIR__, 4) . '/src', \FilesystemIterator::SKIP_DOTS)
         );
 
         foreach ($iterator as $item) {

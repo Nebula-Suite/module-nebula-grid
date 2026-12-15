@@ -27,14 +27,14 @@ class ColumnTypeContractTest extends TestCase
 
     protected function setUp(): void
     {
-        // __DIR__ = <code root>/Nebula/Grid/Test/Unit/Contract, five
-        // levels below the directory holding the Nebula vendor namespace.
+        // __DIR__ = <src>/module-nebula-grid/Test/Unit/Contract, four levels
+        // below the monorepo's src/, which holds every package beside this one.
         // Resolved from the module rather than from an assumed `app/code`, so
-        // it also works in the package repo, where the modules live under
-        // `code/` and are symlinked into an install.
-        $this->codeRoot   = dirname(__DIR__, 5);
-        $this->schemaPath = $this->codeRoot . '/Nebula/Component/schemas/grid.schema.json';
-        $this->diPath     = $this->codeRoot . '/Nebula/Grid/etc/di.xml';
+        // it works in the monorepo, where the packages live under `src/` and
+        // are symlinked into an install.
+        $this->codeRoot   = dirname(__DIR__, 4);
+        $this->schemaPath = $this->codeRoot . '/module-nebula-component/schemas/grid.schema.json';
+        $this->diPath     = $this->codeRoot . '/module-nebula-grid/etc/di.xml';
     }
 
     /** @return list<string> */

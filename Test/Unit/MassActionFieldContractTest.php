@@ -27,10 +27,10 @@ class MassActionFieldContractTest extends TestCase
      */
     public static function ownedMassActions(): array
     {
-        $root = dirname(__DIR__, 5);
+        $root = dirname(__DIR__, 4);
         $cases = [];
 
-        foreach (self::jsonFiles($root . '/code') as $file) {
+        foreach (self::jsonFiles($root . '/src') as $file) {
             $definition = json_decode((string) file_get_contents($file), true);
             if (!is_array($definition)) {
                 continue;
@@ -116,7 +116,7 @@ class MassActionFieldContractTest extends TestCase
             }
 
             $file = '';
-            foreach (self::controllerFiles(dirname(__DIR__, 5) . '/code') as $candidate) {
+            foreach (self::controllerFiles(dirname(__DIR__, 4) . '/src') as $candidate) {
                 if (basename($candidate) === $parent) {
                     $file = $candidate;
                     break;
@@ -149,7 +149,7 @@ class MassActionFieldContractTest extends TestCase
         // carries the real casing: `cmsblock` is `CmsBlock.php` on disk.
         $suffix = '/' . $parts[1] . '/' . $parts[2] . '.php';
 
-        foreach (self::controllerFiles($root . '/code') as $file) {
+        foreach (self::controllerFiles($root . '/src') as $file) {
             if (str_ends_with(strtolower($file), strtolower($suffix))) {
                 return $file;
             }

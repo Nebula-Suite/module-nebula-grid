@@ -146,7 +146,7 @@ class SnippetRendererTest extends TestCase
     public function testBooleanSnippetUsesTheSharedRendererForBothDatabaseValues(): void
     {
         $snippet = json_decode((string) file_get_contents(
-            dirname(__DIR__, 5) . '/Component/view/adminhtml/snippet/boolean_badge.json'
+            dirname(__DIR__, 5) . '/module-nebula-component/view/adminhtml/snippet/boolean_badge.json'
         ), true, 512, JSON_THROW_ON_ERROR);
         foreach (['0' => false, '1' => true] as $input => $expected) {
             $captured = null;

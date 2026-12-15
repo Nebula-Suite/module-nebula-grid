@@ -55,9 +55,9 @@
             "/phpstan*.neon*"
         ]
     },
-    "homepage": "https://github.com/Nebula-Suite/nebula-admin",
+    "homepage": "https://github.com/Nebula-Suite/admin",
     "support": {
-        "source": "https://github.com/Nebula-Suite/nebula-admin",
-        "issues": "https://github.com/Nebula-Suite/nebula-admin/issues"
+        "source": "https://github.com/Nebula-Suite/admin",
+        "issues": "https://github.com/Nebula-Suite/admin/issues"
     }
 }
