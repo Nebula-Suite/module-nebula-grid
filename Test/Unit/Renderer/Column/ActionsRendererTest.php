@@ -52,7 +52,8 @@ class ActionsRendererTest extends TestCase
         $om = $this->createMock(ObjectManagerInterface::class);
         $om->expects($this->exactly(2))->method('create')->willReturnCallback(
             static fn (string $class, array $args): object => new class ($args['data']) {
-                public function __construct(private array $config) {}
+                public function __construct(private array $config)
+                {}
                 public function prepareDataSource(array $data): array
                 {
                     $row = &$data['data']['items'][0];
@@ -63,8 +64,14 @@ class ActionsRendererTest extends TestCase
                 }
             }
         );
-        $renderer = new ActionsRenderer($this->createStub(Escaper::class), $this->createStub(UrlInterface::class),
-            $this->createStub(LayoutInterface::class), new PhtmlRenderer(), $om, $this->createStub(LoggerInterface::class));
+        $renderer = new ActionsRenderer(
+            $this->createStub(Escaper::class),
+            $this->createStub(UrlInterface::class),
+            $this->createStub(LayoutInterface::class),
+            new PhtmlRenderer(),
+            $om,
+            $this->createStub(LoggerInterface::class)
+        );
         $row = ['id' => 1, 'other_id' => 2];
         foreach (['actions' => ['id', '/edit/1'], 'other_actions' => ['other_id', '/edit/2']] as $key => [$id, $url]) {
             $column = ['_magentoColumnClass' => 'Vendor\\Actions', '_actionsKey' => $key, '_indexField' => $id];
@@ -220,8 +227,14 @@ class ActionsRendererTest extends TestCase
     {
         $url = $this->createStub(UrlInterface::class);
         $url->method('getUrl')->willReturnArgument(0);
-        $renderer = new ActionsRenderer($this->createStub(Escaper::class), $url, $this->createStub(LayoutInterface::class),
-            new PhtmlRenderer(), $this->createStub(ObjectManagerInterface::class), $this->createStub(LoggerInterface::class));
+        $renderer = new ActionsRenderer(
+            $this->createStub(Escaper::class),
+            $url,
+            $this->createStub(LayoutInterface::class),
+            new PhtmlRenderer(),
+            $this->createStub(ObjectManagerInterface::class),
+            $this->createStub(LoggerInterface::class)
+        );
         $column = ['actions' => [
             ['id' => 'edit', 'label' => 'Edit', 'url' => 'r/edit/{{id}}'],
             ['id' => 'cancel', 'label' => 'Cancel', 'url' => 'r/cancel/{{id}}', 'when' => $when],

@@ -247,5 +247,4 @@ class CollectionProviderSeamTest extends TestCase
 
         return $timezone;
     }
-
 }

@@ -223,5 +223,4 @@ class CollectionProviderSecurityTest extends TestCase
 
         return $timezone;
     }
-
 }

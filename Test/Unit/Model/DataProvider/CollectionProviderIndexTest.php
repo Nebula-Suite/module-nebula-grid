@@ -267,5 +267,4 @@ class CollectionProviderIndexTest extends TestCase
 
         return $timezone;
     }
-
 }

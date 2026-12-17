@@ -233,7 +233,6 @@ class CollectionProviderScopeTest extends TestCase
 
         return $timezone;
     }
-
 }
 
 /**

@@ -168,7 +168,9 @@ class SnippetRendererTest extends TestCase
             'options' => ['2' => ['label' => 'Website', 'class' => 'warning']],
         ], null, $captured);
         $this->assertSame('rendered', $renderer->render(
-            ['renderer' => 'snippet.scope_badge'], 'scope', ['scope' => 2]
+            ['renderer' => 'snippet.scope_badge'],
+            'scope',
+            ['scope' => 2]
         ));
         $this->assertTrue($captured['has_option']);
         $this->assertSame('Website', $captured['label']);
@@ -179,7 +181,9 @@ class SnippetRendererTest extends TestCase
         $captured = null;
         $renderer = $this->renderer([], null, $captured);
         $this->assertSame('&lt;b&gt;raw&lt;/b&gt;', $renderer->render(
-            ['renderer' => 'snippet.plain'], 'value', ['value' => '<b>raw</b>']
+            ['renderer' => 'snippet.plain'],
+            'value',
+            ['value' => '<b>raw</b>']
         ));
     }
 }

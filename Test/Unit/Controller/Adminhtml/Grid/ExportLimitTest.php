@@ -38,8 +38,10 @@ class ExportLimitTest extends TestCase
         $files = $this->createMock(FileFactory::class);
         $files->expects($this->never())->method('create');
         $controller = (new \ReflectionClass(Export::class))->newInstanceWithoutConstructor();
-        foreach (['definitionResolver' => $resolver, 'dataProviderResolver' => $provider, 'jsonFactory' => $factory,
-            'fileFactory' => $files, 'definitionAccessControl' => $access, 'logger' => $this->createStub(LoggerInterface::class)] as $key => $value) {
+        foreach (
+            ['definitionResolver' => $resolver, 'dataProviderResolver' => $provider, 'jsonFactory' => $factory,
+            'fileFactory' => $files, 'definitionAccessControl' => $access, 'logger' => $this->createStub(LoggerInterface::class)] as $key => $value
+        ) {
             (new \ReflectionProperty(Export::class, $key))->setValue($controller, $value);
         }
         (new \ReflectionProperty(\Magento\Framework\App\Action\AbstractAction::class, '_request'))->setValue($controller, $request);

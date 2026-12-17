@@ -230,5 +230,4 @@ class GridRequestApplierTest extends TestCase
         self::assertSame([], $this->applier->declaredFilters([], ['name' => []]));
         self::assertSame([], $this->applier->declaredFilters(['filters' => 'nonsense'], ['name' => []]));
     }
-
 }

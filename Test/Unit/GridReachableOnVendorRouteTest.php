@@ -170,7 +170,8 @@ class GridReachableOnVendorRouteTest extends TestCase
             /** @var \SplFileInfo $item */
             $path = $item->getPathname();
 
-            if ($item->isFile()
+            if (
+                $item->isFile()
                 && !str_contains($path, '/Test/')
                 && str_ends_with($path, $suffix)
                 && ($within === '' || str_contains($path, $within))

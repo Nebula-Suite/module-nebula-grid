@@ -138,5 +138,4 @@ class CollectionProviderNamespaceTest extends TestCase
 
         return $timezone;
     }
-
 }
