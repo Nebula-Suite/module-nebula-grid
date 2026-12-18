@@ -140,6 +140,26 @@ class GridRequestApplierTest extends TestCase
         );
     }
 
+    public function testArrayFilterValuesAreSkipped(): void
+    {
+        $collection = $this->collection();
+        $collection->expects($this->never())->method('addFieldToFilter');
+
+        $this->applier->applyFilters(
+            $collection,
+            ['filters' => ['rating_code' => ['qual'], 'is_active' => ['1']]],
+            ['is_active' => ['filter' => 'select'], 'rating_code' => ['filter' => 'text']]
+        );
+
+        self::assertSame(
+            [],
+            $this->applier->declaredFilters(
+                ['filters' => ['rating_code' => ['qual']]],
+                ['rating_code' => ['filter' => 'text']]
+            )
+        );
+    }
+
     public function testSelectFiltersCompareExactlyAndTextFiltersContain(): void
     {
         $collection = $this->collection();

@@ -791,6 +791,20 @@ class GridTest extends TestCase
         );
     }
 
+    public function testGetActiveFiltersIgnoresArrayValues(): void
+    {
+        $this->request->method('getParam')->willReturnCallback(
+            static function (string $key, mixed $default = null): mixed {
+                if ($key === 'filters') {
+                    return ['name' => 'foo', 'status' => ['pending'], 'sku' => ['a' => ['b']]];
+                }
+                return $default;
+            }
+        );
+
+        $this->assertSame(['name' => 'foo'], $this->block->getActiveFilters());
+    }
+
     public function testGetActiveFiltersReturnsEmptyArrayWhenNotArray(): void
     {
         $this->request->method('getParam')->willReturnCallback(

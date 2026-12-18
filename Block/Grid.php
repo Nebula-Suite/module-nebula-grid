@@ -829,7 +829,7 @@ class Grid extends Template
     {
         $filters = $this->getRequest()->getParam('filters', []);
         $requestFilters = is_array($filters)
-            ? array_filter($filters, static fn ($v): bool => $v !== '' && $v !== null)
+            ? array_filter($filters, static fn ($v): bool => is_scalar($v) && $v !== '')
             : [];
 
         // Only a key this grid actually declares counts as a filter. The data

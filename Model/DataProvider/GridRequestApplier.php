@@ -114,7 +114,7 @@ class GridRequestApplier
     public function applyFilters(AbstractDb $collection, array $params, array $columns): void
     {
         foreach ((array) ($params['filters'] ?? []) as $field => $value) {
-            if ($value === '' || $value === null || !isset($columns[$field])) {
+            if (!is_scalar($value) || $value === '' || !isset($columns[$field])) {
                 continue;
             }
 
@@ -161,6 +161,10 @@ class GridRequestApplier
         foreach ((array) ($params['filters'] ?? []) as $field => $value) {
             $key = (string) $field;
             $base = (string) preg_replace('/_(from|to)$/', '', $key);
+
+            if (!is_scalar($value)) {
+                continue;
+            }
 
             if (isset($columns[$key]) || ($base !== $key && isset($columns[$base]))) {
                 $declared[$key] = $value;

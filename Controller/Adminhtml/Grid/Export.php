@@ -56,7 +56,7 @@ class Export extends Action implements HttpGetActionInterface
             $data = $this->dataProviderResolver->fetch($providerAlias, $config, [
                 'sort' => (string) $this->getRequest()->getParam('sort', ''),
                 'sortDir' => (string) $this->getRequest()->getParam('sortDir', 'asc'),
-                'filters' => (array) $this->getRequest()->getParam('filters', []),
+                'filters' => $this->scalarFilters($this->getRequest()->getParam('filters', [])),
                 'search' => (string) $this->getRequest()->getParam('search', ''),
                 // Export the full result set, not a single interactive page. The
                 // provider raises its page-size ceiling when this flag is set;
@@ -197,6 +197,17 @@ class Export extends Action implements HttpGetActionInterface
         $gridId = (string) $this->getRequest()->getParam('grid_id', '');
 
         return $gridId !== '' ? $gridId : (string) $this->getRequest()->getParam('id', '');
+    }
+
+    /**
+     * Request filters minus anything that is not a scalar, such as `filters[status][]=x`.
+     *
+     * @param mixed $filters
+     * @return array<string, scalar>
+     */
+    private function scalarFilters(mixed $filters): array
+    {
+        return is_array($filters) ? array_filter($filters, 'is_scalar') : [];
     }
 
     /**
