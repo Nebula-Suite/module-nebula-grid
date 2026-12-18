@@ -2,7 +2,7 @@
     "name": "nebula/module-grid",
     "description": "Nebula_Grid — Part of the Nebula admin theme for Magento Open Source and MageOS.",
     "type": "magento2-module",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "license": ["OSL-3.0", "AFL-3.0"],
     "authors": [
         {
@@ -33,7 +33,7 @@
         ]
     },
     "extra": {
-        "nebula-release": "1.5.0"
+        "nebula-release": "1.6.0"
     },
     "conflict": {
         "qoliber/module-nebula-grid": "*"
