@@ -20,6 +20,7 @@ use Nebula\Component\Model\OptionSourceResolver;
 use Nebula\Component\Model\RendererPool;
 use Nebula\Grid\Api\V1\Data\GridViewInterface;
 use Nebula\Grid\Api\V1\GridViewRepositoryInterface;
+use Nebula\Grid\Api\V1\SystemViewRegistryInterface;
 use Nebula\Grid\Block\Grid;
 use Nebula\Grid\Model\ColumnLoader;
 use Nebula\Grid\Model\Definition\GridDefinitionNormalizer;
@@ -43,6 +44,9 @@ class GridSavedViewsTest extends TestCase
     /** @var \Magento\Backend\Model\Auth\Session&\PHPUnit\Framework\MockObject\MockObject */
     private MockObject $authSession;
 
+    /** @var \Nebula\Grid\Api\V1\SystemViewRegistryInterface&\PHPUnit\Framework\MockObject\MockObject */
+    private MockObject $systemViewRegistry;
+
     /** @var \Magento\Framework\App\RequestInterface&\PHPUnit\Framework\MockObject\MockObject */
     private MockObject $request;
 
@@ -58,6 +62,8 @@ class GridSavedViewsTest extends TestCase
         // an @method tag. AdminAuthSession declares it so a mock can be built against a
         // real signature; mirrors GridViewManagerTest::makeManager()'s session mock.
         $this->authSession = $this->createMock(AdminAuthSession::class);
+
+        $this->systemViewRegistry = $this->createMock(SystemViewRegistryInterface::class);
 
         $this->request = $this->createMock(RequestInterface::class);
         $this->urlBuilder = $this->createMock(UrlInterface::class);
@@ -434,6 +440,41 @@ class GridSavedViewsTest extends TestCase
         );
     }
 
+    public function testGetSystemViewsJsonIsEmptyWithEmptyRegistry(): void
+    {
+        $this->systemViewRegistry->method('getForGrid')->willReturn([]);
+
+        $this->assertSame([], json_decode($this->buildBlock()->getSystemViewsJson(), true));
+    }
+
+    public function testGetSystemViewsJsonShapesViewsForTheClientWithoutAViewId(): void
+    {
+        $this->systemViewRegistry->method('getForGrid')->with(self::GRID_ID)->willReturn([
+            ['key' => 'unpaid', 'label' => 'Unpaid', 'config' => ['filters' => ['status' => 'pending']]],
+        ]);
+
+        $this->assertSame(
+            [['key' => 'unpaid', 'name' => 'Unpaid', 'config' => '{"filters":{"status":"pending"}}']],
+            json_decode($this->buildBlock()->getSystemViewsJson(), true)
+        );
+    }
+
+    public function testSystemViewsNeverBecomeSavedViewsOrTheDefault(): void
+    {
+        $this->givenLoggedInUser(1);
+        $this->givenUserViews([]);
+        $this->givenRequestFilters(null);
+        $this->systemViewRegistry->method('getForGrid')->willReturn([
+            ['key' => 'unpaid', 'label' => 'Unpaid', 'config' => ['filters' => ['status' => 'pending']]],
+        ]);
+
+        $block = $this->buildBlock();
+
+        $this->assertSame([], json_decode($block->getSavedViewsJson(), true));
+        $this->assertNull($block->getDefaultViewId());
+        $this->assertSame([], $block->getActiveFilters());
+    }
+
     public function testGetSavedViewsJsonIsEmptyArrayWithNoSessionUser(): void
     {
         $this->givenNoLoggedInUser();
@@ -572,6 +613,7 @@ class GridSavedViewsTest extends TestCase
             'definitionAccessControl' => $definitionAccessControl,
             'gridViewRepository' => $this->gridViewRepository,
             'authSession' => $this->authSession,
+            'systemViewRegistry' => $this->systemViewRegistry,
             'data' => ['grid_id' => self::GRID_ID],
         ], $overrides));
     }

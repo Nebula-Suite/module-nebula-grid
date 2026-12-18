@@ -14,6 +14,7 @@ use Nebula\Component\Model\Authorization\DefinitionAccessControl;
 use Nebula\Component\Model\RendererPool;
 use Nebula\Grid\Api\V1\Data\GridViewInterface;
 use Nebula\Grid\Api\V1\GridViewRepositoryInterface;
+use Nebula\Grid\Api\V1\SystemViewRegistryInterface;
 use Nebula\Grid\Model\ColumnLoader;
 use Nebula\Grid\Model\Definition\GridDefinitionNormalizer;
 use Nebula\Grid\Model\GridDataLoader;
@@ -93,6 +94,7 @@ class Grid extends Template
         private readonly Session $authSession,
         private readonly AuthorizationInterface $authorization,
         private readonly PickerLabelResolver $pickerLabelResolver,
+        private readonly SystemViewRegistryInterface $systemViewRegistry,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -932,6 +934,24 @@ class Grid extends Template
                 'config' => $view->getConfig(),
             ],
             $this->getUserViews()
+        ));
+    }
+
+    /**
+     * Module-shipped read-only views for this grid, shaped like the saved views
+     * the client already applies (`name`, `config` JSON string) plus the stable
+     * `key`. They carry no view id, so no save, rename, delete or default call
+     * can ever address one.
+     */
+    public function getSystemViewsJson(): string
+    {
+        return (string) json_encode(array_map(
+            static fn (array $view): array => [
+                'key' => $view['key'],
+                'name' => $view['label'],
+                'config' => (string) json_encode($view['config']),
+            ],
+            $this->systemViewRegistry->getForGrid($this->getGridId())
         ));
     }
 

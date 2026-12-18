@@ -16,6 +16,32 @@
     <preference for="Nebula\Grid\Api\V1\CollectionRegistryInterface"
                 type="Nebula\Grid\Model\Registry\CollectionRegistry"/>
 
+    <!--
+        System views: read-only default views a module ships for a grid, shown to every admin
+        ahead of their own saved views. A module adds some like this:
+
+        <type name="Nebula\Grid\Model\Registry\SystemViewRegistry">
+            <arguments>
+                <argument name="views" xsi:type="array">
+                    <item name="sales_order_grid" xsi:type="array">
+                        <item name="unpaid" xsi:type="array">
+                            <item name="label" xsi:type="string">Unpaid</item>
+                            <item name="filters" xsi:type="array">
+                                <item name="status" xsi:type="string">pending</item>
+                            </item>
+                            <item name="sort" xsi:type="array">
+                                <item name="field" xsi:type="string">created_at</item>
+                                <item name="direction" xsi:type="string">desc</item>
+                            </item>
+                        </item>
+                    </item>
+                </argument>
+            </arguments>
+        </type>
+    -->
+    <preference for="Nebula\Grid\Api\V1\SystemViewRegistryInterface"
+                type="Nebula\Grid\Model\Registry\SystemViewRegistry"/>
+
     <!-- Saved grid views (per admin user): data layer service contracts. -->
     <preference for="Nebula\Grid\Api\V1\Data\GridViewInterface" type="Nebula\Grid\Model\GridView"/>
     <preference for="Nebula\Grid\Api\V1\GridViewRepositoryInterface" type="Nebula\Grid\Model\GridViewRepository"/>

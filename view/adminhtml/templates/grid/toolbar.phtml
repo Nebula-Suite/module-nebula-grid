@@ -160,7 +160,7 @@ $clearIcon = '<svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" fil
             saved views themselves live in the dropdown, so the row was never holding a list.
         */ ?>
         <div class="nebula-grid__menu-wrap"
-             x-data="{ viewsOpen: false, newViewName: '' }"
+             x-data="{ viewsOpen: false, newViewName: '', systemViews: <?= $escaper->escapeHtmlAttr($block->getSystemViewsJson()) ?> }"
              @click.outside="viewsOpen = false">
             <button type="button" @click="viewsOpen = !viewsOpen" :aria-expanded="viewsOpen"
                     aria-label="<?= $escaper->escapeHtmlAttr((string) __('Saved views')) ?>"
@@ -174,6 +174,13 @@ $clearIcon = '<svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" fil
                  class="nebula-grid__menu nebula-grid__menu--wide">
                 <p class="nebula-grid__menu-title"><?= $escaper->escapeHtml((string) __('Saved views')) ?></p>
                 <div class="nebula-grid__menu-list">
+                    <template x-for="view in systemViews" :key="view.key">
+                        <div class="nebula-grid__view">
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" class="nebula-grid__view-name" @click="applyView(view)" x-text="view.name"></button>
+                            </div>
+                        </div>
+                    </template>
                     <template x-for="view in views" :key="view.view_id">
                         <div class="nebula-grid__view">
                             <div class="flex items-center gap-1.5">
