@@ -28,13 +28,23 @@ $colCount = count($columns) + ($hasMassActions ? 1 : 0);
             ? ' nebula-grid__row--link'
             : '';
 
+        $rowId = $block->getRowId($item);
+        $selectable = $rowClickMode === \Nebula\Grid\Block\Grid::ROW_CLICK_SELECT && $rowId !== '';
+        $rowClass .= $selectable
+            ? ' nebula-grid__row--link'
+            : '';
+
         if ($rowClickMode === \Nebula\Grid\Block\Grid::ROW_CLICK_EDIT) {
             $rowClick = ' @click="navigateRow($event, \'' . $escaper->escapeJs($rowUrl) . '\')"';
+        } elseif ($selectable) {
+            $rowJs = $escaper->escapeHtmlAttr('selectRow($event, \'' . $escaper->escapeJs($rowId) . '\')');
+            $rowClick = ' tabindex="0" :aria-current="selectedRowId === \'' . $escaper->escapeJs($rowId)
+                . '\'" @click="' . $rowJs . '" @keydown.enter="' . $rowJs . '" @keydown.space="' . $rowJs . '"';
         } else {
             $rowClick = '';
         }
         ?>
-        <tr class="<?= $escaper->escapeHtmlAttr($rowClass) ?>"<?= /* @noEscape */ $rowClick ?>>
+        <tr class="<?= $escaper->escapeHtmlAttr($rowClass) ?>" data-row-id="<?= $escaper->escapeHtmlAttr($rowId) ?>"<?= /* @noEscape */ $rowClick ?>>
             <?php if ($hasMassActions) : ?>
                 <td class="nebula-grid__cell nebula-grid__cell--checkbox" @click.stop>
                     <input type="checkbox"

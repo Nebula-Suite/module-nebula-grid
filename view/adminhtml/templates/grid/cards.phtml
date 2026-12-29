@@ -18,7 +18,7 @@ $massActionIdField = $block->getMassActionIdField();
         </div>
     <?php else : ?>
         <?php foreach ($items as $item) : ?>
-            <div class="nebula-grid__card" x-data="{ expanded: false }">
+            <div class="nebula-grid__card" data-row-id="<?= $escaper->escapeHtmlAttr($block->getRowId($item)) ?>" x-data="{ expanded: false }">
                 <div class="flex items-start gap-3">
                     <?php if ($hasMassActions) : ?>
                         <input type="checkbox"

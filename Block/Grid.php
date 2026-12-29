@@ -42,6 +42,7 @@ class Grid extends Template
     /** What a click on a data row does. `settings.rowClick` picks one. */
     public const ROW_CLICK_EDIT = 'edit';
     public const ROW_CLICK_NONE = 'none';
+    public const ROW_CLICK_SELECT = 'select';
 
     /**
      * Controller actions a whole-row click may borrow. A row click has to OPEN
@@ -323,6 +324,28 @@ class Grid extends Template
     public function getMassActionIdField(): string
     {
         return (string) ($this->getDefinition()['settings']['massActionIdField'] ?? 'id');
+    }
+
+    /**
+     * The row field behind `data-row-id` and the `nebula:grid-row-select` event.
+     * `settings.rowIdField`, else the mass action id field, so a grid with no
+     * mass actions still names its rows.
+     */
+    public function getRowIdField(): string
+    {
+        $stated = $this->getDefinition()['settings']['rowIdField'] ?? null;
+
+        return is_string($stated) && $stated !== '' ? $stated : $this->getMassActionIdField();
+    }
+
+    /**
+     * @param array<string, mixed> $item
+     */
+    public function getRowId(array $item): string
+    {
+        $value = $item[$this->getRowIdField()] ?? '';
+
+        return is_scalar($value) ? (string) $value : '';
     }
 
     /**
@@ -733,8 +756,9 @@ class Grid extends Template
     }
 
     /**
-     * What a click on a data row does: open the edit page, or nothing. Set per
-     * grid with `settings.rowClick`.
+     * What a click on a data row does: open the edit page, select the row, or
+     * nothing. Set per grid with `settings.rowClick`. `select` leaves the row on
+     * the page and tells listeners which record it is (see getRowId()).
      *
      * Unset opens the record. `edit` on a grid with no safe
      * action URL to borrow is a definition mistake, and a dead handler on every
@@ -745,14 +769,14 @@ class Grid extends Template
      * `ROW_CLICK_OPENS`, which is an array of action names and not a mode. That widened the
      * documented return to `array<int, string>|string` against a native `string`.
      *
-     * @return self::ROW_CLICK_EDIT|self::ROW_CLICK_NONE
+     * @return self::ROW_CLICK_EDIT|self::ROW_CLICK_NONE|self::ROW_CLICK_SELECT
      */
     public function getRowClickMode(): string
     {
         $stated = $this->getDefinition()['settings']['rowClick'] ?? null;
         $default = self::ROW_CLICK_EDIT;
 
-        $mode = in_array($stated, [self::ROW_CLICK_EDIT, self::ROW_CLICK_NONE], true)
+        $mode = in_array($stated, [self::ROW_CLICK_EDIT, self::ROW_CLICK_NONE, self::ROW_CLICK_SELECT], true)
             ? $stated
             : $default;
 

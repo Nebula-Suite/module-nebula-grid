@@ -726,6 +726,35 @@ class GridTest extends TestCase
         $this->assertSame(Grid::ROW_CLICK_EDIT, $this->block->getRowClickMode());
     }
 
+    public function testRowClickSelectIsAMode(): void
+    {
+        $this->setDefinition(['settings' => ['rowClick' => 'select']]);
+
+        $this->assertSame(Grid::ROW_CLICK_SELECT, $this->block->getRowClickMode());
+    }
+
+    public function testRowIdFollowsTheMassActionIdFieldByDefault(): void
+    {
+        $this->setDefinition(['settings' => ['massActionIdField' => 'entity_id']]);
+
+        $this->assertSame('entity_id', $this->block->getRowIdField());
+        $this->assertSame('7', $this->block->getRowId(['entity_id' => 7, 'id' => 1]));
+    }
+
+    public function testRowIdFieldOverridesTheMassActionIdField(): void
+    {
+        $this->setDefinition(['settings' => ['massActionIdField' => 'entity_id', 'rowIdField' => 'code']]);
+
+        $this->assertSame('ab', $this->block->getRowId(['entity_id' => 7, 'code' => 'ab']));
+    }
+
+    public function testRowIdIsEmptyWhenTheRowHasNoSuchField(): void
+    {
+        $this->setDefinition([]);
+
+        $this->assertSame('', $this->block->getRowId(['name' => 'x']));
+    }
+
     public function testGetFormKeyDelegates(): void
     {
         $this->formKey->expects($this->once())->method('getFormKey')->willReturn('ABC123');
