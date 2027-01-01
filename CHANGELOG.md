@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- German, Dutch and French translations for the admin grids.
+
 ## [1.0.0] - Initial release
 
 Initial release of `nebula/module-grid`.
