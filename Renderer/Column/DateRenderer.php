@@ -84,7 +84,7 @@ class DateRenderer extends AbstractColumnRenderer
      *
      * A bare unix timestamp is always an instant, so it always converts. The
      * digit rule is narrow on purpose: five or more, so a four-digit bare year
-     * stays a year instead of jumping to 1970.
+     * does not jump to 1970.
      *
      * @param array<string, mixed> $column
      * @throws \Exception when the value is neither a timestamp nor a parseable date
@@ -94,11 +94,14 @@ class DateRenderer extends AbstractColumnRenderer
         $value = (string) $raw;
         $isTimestamp = preg_match('/^\d{5,}$/', $value) === 1;
 
+        // PHP reads a bare "2026" as the time 20:26 today.
+        $date = preg_match('/^\d{4}$/', $value) === 1 ? $value . '-01-01' : $value;
+
         // Parsed as UTC because that is how Magento stores it; a timestamp is
         // already an absolute instant.
         $instant = $isTimestamp
             ? new \DateTimeImmutable('@' . $value)
-            : new \DateTimeImmutable($value, new \DateTimeZone('UTC'));
+            : new \DateTimeImmutable($date, new \DateTimeZone('UTC'));
 
         if (($column['timezone'] ?? true) === false) {
             return $instant;

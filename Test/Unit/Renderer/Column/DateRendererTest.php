@@ -8,6 +8,7 @@ use Magento\Framework\Escaper;
 use Magento\Framework\Stdlib\DateTime\TimezoneInterface;
 use Magento\Framework\UrlInterface;
 use Magento\Framework\View\LayoutInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Nebula\Component\Model\PhtmlRenderer;
 use Nebula\Grid\Renderer\Column\DateRenderer;
@@ -80,18 +81,30 @@ class DateRendererTest extends TestCase
     }
 
     /**
-     * The timestamp rule is deliberately narrow. A four-digit value is a year
-     * that `DateTimeImmutable` parses, and reading it as a timestamp instead
-     * would silently move every such date to January 1970.
+     * `DateTimeImmutable('2026')` is 20:26 today, not the year 2026, and reading
+     * it as a timestamp would move it to January 1970.
      */
-    public function testToViewDataStillTreatsAFourDigitValueAsAYear(): void
+    #[DataProvider('bareYears')]
+    public function testToViewDataTreatsAFourDigitValueAsAYear(string $year, string $storeTimezone): void
     {
-        $renderer = $this->makeRenderer();
+        $renderer = $this->makeRenderer($storeTimezone);
 
-        $result = $this->invokeToViewData($renderer, ['format' => 'Y'], 'created_at', ['created_at' => '2026']);
+        $result = $this->invokeToViewData($renderer, ['format' => 'Y-m-d'], 'created_at', ['created_at' => $year]);
 
-        $this->assertSame('2026', $result['formatted']);
+        $this->assertSame($year . '-01-01', $result['formatted']);
         $this->assertFalse($result['parse_failed']);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function bareYears(): iterable
+    {
+        foreach (['1975', '1999', '2026', '2031'] as $year) {
+            foreach (['UTC', 'America/Los_Angeles', 'Pacific/Kiritimati'] as $zone) {
+                yield $year . ' in ' . $zone => [$year, $zone];
+            }
+        }
     }
 
     /**
