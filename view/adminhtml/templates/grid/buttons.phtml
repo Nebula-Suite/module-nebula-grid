@@ -32,10 +32,14 @@ $variantClass = static function (string $variant): string {
     $variant = (string) ($button['variant'] ?? 'secondary');
     $classes = 'nebula-btn ' . $variantClass($variant);
     $confirm = isset($button['confirm']) ? (string) __((string) $button['confirm']) : '';
+    // Flush Cache Storage is a danger button too, so the URL decides whether it deletes.
+    $deletes = $variant === 'danger'
+        && preg_match('~/(?:[a-z]*(?:Delete|Remove)|(?:[Mm]ass_?)?(?:delete|remove))(?:[A-Z_]\w*|post)?(?=/|\?|$)~', $url);
+    $confirmText = (string) ($deletes ? __('Delete') : __('Confirm'));
     ?>
     <?php if ($confirm !== '') : ?>
         <button type="button"
-                @click.prevent="window.Nebula.confirm({ title: '<?= $escaper->escapeJs($label) ?>', message: '<?= $escaper->escapeJs($confirm) ?>', danger: <?= $variant === 'danger' ? 'true' : 'false' ?> }).then((ok) => { if (ok) { window.location.href = '<?= $escaper->escapeJs($url) ?>'; } })"
+                @click.prevent="window.Nebula.confirm({ title: '<?= $escaper->escapeJs($label) ?>', message: '<?= $escaper->escapeJs($confirm) ?>', danger: <?= $variant === 'danger' ? 'true' : 'false' ?>, confirmText: '<?= $escaper->escapeJs($confirmText) ?>' }).then((ok) => { if (ok) { window.location.href = '<?= $escaper->escapeJs($url) ?>'; } })"
                 class="<?= $escaper->escapeHtmlAttr($classes) ?>">
             <?= $escaper->escapeHtml($label) ?>
         </button>
